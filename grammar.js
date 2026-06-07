@@ -18,6 +18,11 @@ export default grammar({
 
   extras: _ => [],
 
+  conflicts: $ => [
+    [$.file],
+    [$._file_cont],
+  ],
+
   rules: {
     commit_message: $ => prec(3, seq(
       $.subject,
@@ -83,9 +88,36 @@ export default grammar({
     comments: $ => seq(
       $.comment,
       repeat(seq($._linebreak, $.comment)),
-      optional($._linebreak),
+      repeat($._linebreak),
     ),
 
-    comment: _ => /#[^\n]*/,
+    comment: $ => choice(
+      seq('#', /[^\t\n][^\n]*/),
+      '#',
+      seq('#', '\t', $.file_change),
+    ),
+
+    file_change: $ => seq(
+      alias(/[^\r\n:]+/, $.change_type),
+      ':',
+      /[ \t]*/,
+      $.file,
+      optional(seq(' ', '->', ' ', $.file)),
+      optional(seq(' ', '(', alias(/[^\r\n()]+/, $.change_details), ')')),
+    ),
+
+    file: $ => seq(
+      /[^\r\n ]+/,
+      optional(seq(' ', $._file_cont)),
+    ),
+
+    _file_cont: $ => seq(
+      choice(
+        /[^(\r\n -][^\r\n ]*/,
+        /-/,
+        /-[^\r\n >][^\r\n ]*/,
+      ),
+      optional(seq(' ', $._file_cont))
+    ),
   }
 });

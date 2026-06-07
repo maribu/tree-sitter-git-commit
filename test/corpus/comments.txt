@@ -1,0 +1,132 @@
+===============================================================================
+comment with date, branch, remote branch, and changes
+===============================================================================
+docs: add API doc for foo module
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# Date:      Sun Jun 7 16:38:55 2026 +0200
+#
+# On branch main
+# Your branch is up to date with 'origin/main'.
+#
+# Changes to be committed:
+#	new file:   queries/highlights.scm
+#	new file:   queries/injections.scm
+#
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (comments
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment)))
+
+===============================================================================
+comment with branch, remote branch, changes, additions, deletions, and renames
+===============================================================================
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# On branch main
+# Your branch and 'origin/main' have diverged,
+# and have 1 and 1 different commits each, respectively.
+#
+# Changes to be committed:
+#	deleted:    Makefile
+#	renamed:    README.md -> foo bar baz.md
+#	modified:   grammar.js
+#	modified:   setup.py
+#	modified:   src/grammar.json
+#	modified:   src/node-types.json
+#	modified:   src/parser.c
+#	modified:   src/scanner.c
+#	new file:   test/corpus/comments.txt
+#
+# Changes not staged for commit:
+#	modified:   some-submodule (modified content)
+#	modified:   some-submodule -> other-submodule (modified content)
+#
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject)
+  (comments
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment)
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment
+      (file_change
+        (change_type)
+        (file)))
+    (comment)
+    (comment)
+    (comment
+      (file_change
+        (change_type)
+        (file)
+        (change_details)))
+    (comment
+      (file_change
+        (change_type)
+        (file)
+        (file)
+        (change_details)))
+    (comment)))
