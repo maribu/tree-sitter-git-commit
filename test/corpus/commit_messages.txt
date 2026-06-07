@@ -1,0 +1,117 @@
+===============================================================================
+basic commit message
+===============================================================================
+This is a basic subject, no conventional commits or prefixes
+
+This is a basic body
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject)
+  (message
+    (message_line)))
+
+===============================================================================
+commit message with one trailer
+===============================================================================
+docs: add API doc for foo module
+
+Signed-off-by: maribu
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (message
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+===============================================================================
+commit message with two trailers
+===============================================================================
+docs: add API doc for foo module
+
+Signed-off-by: maribu
+Reviewed-by: bob
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (message
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value))
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+===============================================================================
+commit message with trailer-like message
+===============================================================================
+docs: add API doc for foo module
+
+Signed-off-by: maribu
+
+Oh uh, above wasn't a trailer, it just looked like that.
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (message
+    (message_line)
+    (message_line)
+    (message_line)))
+
+===============================================================================
+commit message with trailer-like message followed by an actual trailer
+===============================================================================
+docs: add API doc for foo module
+
+Signed-off-by: this isn't a trailer
+
+Signed-off-by: but this is
+
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (message
+    (message_line)
+    (message_line)
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+===============================================================================
+commit message with comment and no empty line
+===============================================================================
+docs: add API doc for foo module
+# A comment
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (comments
+    (comment)))
+
+===============================================================================
+commit message with comment and an empty line
+===============================================================================
+docs: add API doc for foo module
+
+# A comment
+-------------------------------------------------------------------------------
+
+(commit_message
+  (subject
+    (conv_commit_type))
+  (comments
+    (comment)))

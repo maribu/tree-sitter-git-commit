@@ -1,0 +1,42 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "git_commit",
+      "camelcase": "GitCommit",
+      "title": "git-commit",
+      "scope": "source.git_commit",
+      "file-types": [
+        "COMMIT_EDITMSG"
+      ],
+      "injection-regex": "^git_commit$",
+      "class-name": "TreeSitterGitCommit"
+    }
+  ],
+  "metadata": {
+    "version": "0.0.1",
+    "license": "0BSD",
+    "description": "tree-sitter grammar for git commit messages",
+    "authors": [
+      {
+        "name": "Marian Buschsieweke",
+        "email": "marian.buschsieweke@posteo.net",
+        "url": "https://mari-bu.de"
+      }
+    ],
+    "links": {
+      "repository": "https://codeberg.org/maribu/tree-sitter-git-commit",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}
