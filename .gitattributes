@@ -1,5 +1,9 @@
 * text=auto eol=lf
 
+# Corpus tests intentionally contain CRLF; keep their bytes untouched both
+# in the blob and in the worktree.
+test/corpus/*.txt -text
+
 # Generated source files
 src/*.json linguist-generated
 src/parser.c linguist-generated
