@@ -1,0 +1,174 @@
+================================================================================
+Rebase squash of two commits
+================================================================================
+# This is a combination of 2 commits.
+# This is the 1st commit message:
+
+feat: first
+
+First body
+
+# This is the commit message #2:
+
+fix: second
+
+Second body
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# Date:      Mon Jan 1 00:00:00 2024 +0000
+#
+# interactive rebase in progress; onto abcdef0
+# Changes to be committed:
+#	modified:   a
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_text))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text)))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text)))
+  (comment
+    (comment_text))
+  (comment
+    (comment_text))
+  (comment)
+  (comment
+    (comment_text))
+  (comment)
+  (comment
+    (comment_text))
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path))))
+
+================================================================================
+Squash with trailers in each message
+================================================================================
+# This is a combination of 2 commits.
+# This is the 1st commit message:
+
+feat: first
+
+Signed-off-by: A <a@b.c>
+
+# This is the commit message #2:
+
+fix: second
+
+Signed-off-by: A <a@b.c>
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_text))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email)))))
+
+================================================================================
+Squash of fixup commits
+================================================================================
+# This is a combination of 3 commits.
+# This is the 1st commit message:
+
+feat: first
+
+# The commit message #2 will be skipped:
+
+# fixup! feat: first
+
+# This is the commit message #3:
+
+fixup! feat: first
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_text))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text)))
+  (comment
+    (comment_heading))
+  (comment
+    (comment_text))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (autosquash)
+      (prefix
+        (conventional_type))
+      (title_text))))
+
+================================================================================
+Squash messages separated by comment only
+================================================================================
+Title one
+
+Body one
+# This is the commit message #2:
+Title two
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (title_text))
+    (paragraph
+      (body_text)))
+  (comment
+    (comment_heading))
+  (message
+    (title
+      (title_text))))

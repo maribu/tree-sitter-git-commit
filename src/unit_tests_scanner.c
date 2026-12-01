@@ -1,699 +1,231 @@
-#include <inttypes.h>
+/* SPDX-License-Identifier: 0BSD */
+
 #include <stdbool.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "tree_sitter/parser.h"
 
-/* HACK: We just include the scanner code */
+/* The scanner is tested by including it */
 #include "scanner.c"
 
 /**
- * @name    Mockup TSLexer Implementation
- * @{
- */
-/**
- * @brief   Special value to mark an invalid symbol
- */
-static const TSSymbol SYMBOL_INVALID = (TSSymbol)-1;
-/**
- * @brief   Mockup TSLexer type
+ * Mock `TSLexer` scanning over a fixed input string.
  */
 typedef struct {
-    TSLexer base;       ///< Inherit from TSLexer
-    const char *input;  ///< Mock input
-    size_t pos;         ///< Position within input
-    size_t column;      ///< Current column
-    ssize_t marked_end; ///< Marked end of token
-    char marks[64];     ///< 'x' for consumed, ' ' for skipped
-} MockTSLexer;
-
-static void _mock_advance(TSLexer *_lexer, bool skip)
-{
-    MockTSLexer *lexer = (MockTSLexer *)_lexer;
-
-    if (lexer->input[lexer->pos] == '\0') {
-        return;
-    }
-
-    if (lexer->input[lexer->pos] == '\n') {
-        lexer->column = 0;
-    }
-    else {
-        lexer->column++;
-    }
-
-    lexer->marks[lexer->pos] = skip ? ' ' : 'x';
-
-    lexer->pos++;
-    _lexer->lookahead = lexer->input[lexer->pos];
-}
-
-static uint32_t _mock_get_column(TSLexer *_lexer)
-{
-    MockTSLexer *lexer = (MockTSLexer *)_lexer;
-    return lexer->column;
-}
-
-static bool _mock_eof(const TSLexer *_lexer)
-{
-    MockTSLexer *lexer = (MockTSLexer *)_lexer;
-    return lexer->input[lexer->pos] == '\0';
-}
-
-static void _mock_mark_end(TSLexer *_lexer)
-{
-    MockTSLexer *lexer = (MockTSLexer *)_lexer;
-    lexer->marked_end = lexer->pos;
-}
+    TSLexer base;       ///< Lexer interface running over `input`.
+    const char *input;  ///< Scanned input, terminated by a NUL byte.
+    size_t pos;         ///< Offset of the lookahead within `input`.
+    size_t marked_end;  ///< Offset of the latest token end mark in `input`.
+    size_t token_start; ///< Offset of the current token start in `input`.
+    size_t column;      ///< The current column
+} MockLexer;
 
 /**
- * @brief   Initialize the given TSLexer
- * @param[out]  lexer           The tree-sitter lexer to initialize
- * @param[in]   input           The test text
- * @param[in]   initial_column  The column to start at
- * @pre         @p _lexer actually is a MockTSLexer
- */
-static void test_lexer_init(MockTSLexer *lexer, const char *input,
-                            size_t initial_column)
-{
-    *lexer = (MockTSLexer){
-        .base = {
-            .advance = _mock_advance,
-            .get_column = _mock_get_column,
-            .eof = _mock_eof,
-            .mark_end = _mock_mark_end,
-            .lookahead = input[initial_column],
-            .result_symbol = SYMBOL_INVALID,
-        },
-        .input = input,
-        .column = initial_column,
-        .pos = initial_column,
-        .marked_end = -1,
-    };
-
-    for (size_t i = 0; i < initial_column; i++) {
-        lexer->marks[i] = ' ';
-    }
-}
-/** @} */
-
-/**
- * @name    Impromptu test "framework"
- * @{
- */
-/**
- * @brief   Backbone of the @ref TEST_ASSERT macro
+ * Advance to the next input character.
  *
- * @param[in]   line        Line number of the failed test
- * @param[in]   expr        The failed expression
+ * @param[in,out]   l       Lexer to advance.
+ * @param[in]       skip    `true` to dismiss codepoint as whitespace ahead of
+ *                          the actual token
  */
-static bool _assert_fail(unsigned line, const char *expr)
+static void mock_advance(TSLexer *l, bool skip)
 {
-    printf("FAIL: %s:%u: %s\n", __FILE__, line, expr);
-    return false;
-}
+    MockLexer *m = (MockLexer *)l;
 
-/**
- * @brief   Backbone of the @ref TEST_ASSERT_EQ macro
- *
- * @param[in]   line        Line number of the failed test
- * @param[in]   x        The failed expression
- */
-static bool _assert_eq(unsigned line, const char *x_str, int64_t x,
-                       const char *y_str, int64_t y)
-{
-    if (x == y)
-        return true;
-
-    printf("FAIL: %s:%u: %s != %s (%" PRId64 " != %" PRId64 ")\n", __FILE__,
-           line, x_str, y_str, x, y);
-    return false;
-}
-
-/**
- * @brief   Backbone of the @ref QUOTE macro
- * @param[in]   x           Expression to quote
- */
-#define _QUOTE(x) #x
-/**
- * @brief   Quote the given expression
- * @param[in]   x           Expression to quote
- */
-#define QUOTE(x)  _QUOTE(x)
-/**
- * @brief   If @p x evaluates to `false`, print a failure and return `false`
- * @param[in]   x           Expression that should be true
- */
-#define TEST_ASSERT(x) \
-    if (!(x))          \
-    return _assert_fail(__LINE__, QUOTE(x))
-#define TEST_ASSERT_EQ(x, y)                                                   \
-    if (!_assert_eq(__LINE__, QUOTE(x), (int64_t)(x), QUOTE(y), (int64_t)(y))) \
-    return false
-
-/**
- * @brief   Run the given test suite
- * @param[in]   x           Test function to run
- *
- * @warning     There needs to be a variable `total` and `passed` in the current
- *              scope that are updated by this macro
- */
-#define RUN_TEST(x)                                       \
-    do {                                                  \
-        printf("Run test %02u: %s\n", ++total, QUOTE(x)); \
-        if (!x(state)) {                                  \
-            failed++;                                     \
-        }                                                 \
-    } while (0)
-/** @} */
-
-/**
- * @name    The actual test cases
- * @{
- */
-
-/**
- * @brief   Parameters describing a test to run with @ref _test_help
- */
-struct test_params {
-    const char *input;     ///< text to scan
-    size_t token_end;      ///< expected end of the token (bytes after `input`)
-    enum TokenType symbol; ///< expected symbol
-    const char *marks;     ///< positions to be accepted by the scanner
-    size_t column;         ///< initial column position
-    bool valid_symbols[3]; ///< symbols valid at input state
-};
-
-/**
- * @brief   Perform a scan with the given state and input and compare the
- *          result with the expectation
- * @param[in,out]   state       The internal state as allocated by the scanner
- * @param[in]       params      The test parameters
- */
-static bool _test_helper(void *state, const struct test_params *params)
-{
-    MockTSLexer _lexer;
-    TSLexer *lexer = &_lexer.base;
-
-    test_lexer_init(&_lexer, params->input, params->column);
-    size_t actual_end = 0;
-
-    bool actual_result = tree_sitter_git_commit_external_scanner_scan(
-        state, lexer, params->valid_symbols);
-    TEST_ASSERT_EQ(params->symbol != SYMBOL_INVALID, actual_result);
-    if (params->symbol == SYMBOL_INVALID) {
-        return true;
-    }
-
-    actual_end = (_lexer.marked_end != -1) ? (size_t)_lexer.marked_end :
-                                             _lexer.pos;
-
-    TEST_ASSERT_EQ(params->token_end, actual_end);
-    TEST_ASSERT_EQ(params->symbol, lexer->result_symbol);
-
-    if (params->marks) {
-        bool marks_match =
-            (0 == memcmp(_lexer.marks, params->marks, params->token_end));
-        if (!marks_match) {
-            printf("Input         : ");
-            for (const char *i = params->input; *i != '\0'; i++) {
-                switch (*i) {
-                case '\n':
-                    printf("␤");
-                    break;
-                case '\r':
-                    printf("␍");
-                    break;
-                case '\t':
-                    printf("␉");
-                    break;
-                default:
-                    printf("%c", *i);
-                }
-            }
-            puts("");
-            printf("Marks expected: %s\n", params->marks);
-            printf("Marks got     : %s\n", _lexer.marks);
-            TEST_ASSERT(marks_match);
+    if (m->input[m->pos] != '\0') {
+        if (m->input[m->pos] == '\n') {
+            m->column = 0;
+        }
+        else {
+            m->column++;
+        }
+        m->pos++;
+        if (skip) {
+            m->token_start = m->pos;
         }
     }
-
-    return true;
+    l->lookahead = (unsigned char)m->input[m->pos];
 }
 
-static bool test_conv_commit_no_scope_not_breaking(void *state)
+/**
+ * Record the current position as the token end.
+ *
+ * @param[in,out]   l   Lexer to record the token end of.
+ */
+static void mock_mark_end(TSLexer *l)
 {
-    const struct test_params params = {
-        .input = "docs: add API doc for foo module",
-        .marks = "xxxx",
-        .token_end = strlen("feat"),
-        .symbol = CONV_COMMIT_TYPE,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
+    MockLexer *m = (MockLexer *)l;
+    m->marked_end = m->pos;
 }
 
-static bool test_conv_commit_no_scope_breaking(void *state)
+/**
+ * Check if the input is exhausted.
+ *
+ * @param[in]   l       Lexer to inspect.
+ * @retval      true    at the NUL terminator of `input`
+ * @retval      false   otherwise
+ */
+static bool mock_eof(const TSLexer *l)
 {
-    const struct test_params params = {
-        .input = "feat!: something",
-        .marks = "xxxx",
-        .token_end = strlen("feat"),
-        .symbol = CONV_COMMIT_TYPE,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
+    const MockLexer *m = (const MockLexer *)l;
+    return m->input[m->pos] == '\0';
 }
 
-static bool test_conv_commit_with_scope_not_breaking(void *state)
+/**
+ * Provide the column, i.e. the count of codepoints behind the last line
+ * break.
+ *
+ * The real lexer counts likewise, restarting the count after a line break;
+ * the mock derives it from `input` on demand.
+ *
+ * @param[in]   l   Lexer to report the column of.
+ * @return          The current column
+ */
+static uint32_t mock_column(TSLexer *l)
 {
-    const struct test_params params = {
-        .input = "feat(foobar): something",
-        .marks = "xxxx",
-        .token_end = strlen("feat"),
-        .symbol = CONV_COMMIT_TYPE,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
+    const MockLexer *m = (const MockLexer *)l;
+    return m->column;
 }
 
-static bool test_conv_commit_with_scope_breaking(void *state)
+/**
+ * Check for included ranges, which the mock does not provide.
+ *
+ * @param[in]   l       Ignored.
+ * @retval      false   always
+ */
+static bool mock_is_at_included_range_start(const TSLexer *l)
 {
-    const struct test_params params = {
-        .input = "feat(foobar)!: something",
-        .marks = "xxxx",
-        .token_end = strlen("feat"),
-        .symbol = CONV_COMMIT_TYPE,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
+    (void)l;
+    return false;
 }
 
-static bool test_no_conv_commit_invalid_scope_breaking(void *state)
+/**
+ * Point a mock lexer at an input string.
+ *
+ * @param[out]  m       Mock lexer to initialize.
+ * @param[in]   input   NUL terminated string to scan.
+ */
+static void mock_init(MockLexer *m, const char *input)
 {
-    const struct test_params params = {
-        .input = "feat(foobar!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
+    memset(m, 0, sizeof(*m));
+    m->input = input;
+    m->base.lookahead = (unsigned char)input[0];
+    m->base.advance = mock_advance;
+    m->base.mark_end = mock_mark_end;
+    m->base.eof = mock_eof;
+    m->base.get_column = mock_column;
+    m->base.is_at_included_range_start = mock_is_at_included_range_start;
 }
 
-static bool test_no_conv_commit_invalid_scope_non_breaking(void *state)
+static int failures; ///< Number of failed checks.
+
+/**
+ * Run the scanner once and compare the result with the expectation.
+ *
+ * Mismatches increment `failures` and print a message.
+ *
+ * @param[in]   type            Token type to scan for, the only valid one
+ *                              during the run.
+ * @param[in]   lineno          Line number of the check
+ * @param[in]   input           NUL terminated string to scan.
+ * @param[in]   expect          Whether the scanner must produce `type`.
+ * @param[in]   expected_len    Expected length of the consumed token.
+ * @param[in]   expected_start  Expected offset of the token start; differs
+ *                              from zero only if the scanner skips characters
+ *                              ahead of the token.
+ */
+static void check(unsigned lineno, enum TokenType type, const char *input,
+                  bool expect, size_t expected_len, size_t expected_start)
 {
-    const struct test_params params = {
-        .input = "feat(foobar: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
+    bool valid[TOKEN_COUNT] = { false };
+    MockLexer m;
 
-    return _test_helper(state, &params);
+    valid[type] = true;
+    mock_init(&m, input);
+    bool got = scan(&m.base, valid);
+    bool ok = got == expect && (!expect || (m.base.result_symbol == type &&
+                                            m.marked_end == expected_len &&
+                                            m.token_start == expected_start));
+    if (!ok) {
+        failures++;
+        printf(__FILE__
+               ":%u:  token %d on \"%s\": got %d (start %zu, end %zu), "
+               "expected %d (start %zu, end %zu)\n",
+               lineno, type, input, got, m.token_start, m.marked_end, expect,
+               expected_start, expected_len);
+    }
 }
+/**
+ * Wrapper for @ref check that supplies the line number
+ *
+ * @see check
+ */
+#define CHECK(type, input, expect, expected_len, expected_start) \
+    check(__LINE__, type, input, expect, expected_len, expected_start)
 
-static bool test_no_conv_commit_type_invalid_upper_case(void *state)
-{
-    const struct test_params params = {
-        .input = "Feat(foobar)!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_conv_commit_type_invalid_space(void *state)
-{
-    const struct test_params params = {
-        .input = "feat docs(foobar)!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_conv_commit_type_invalid_char_comma(void *state)
-{
-    const struct test_params params = {
-        .input = "feat,docs(foobar)!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_conv_commit_type_invalid_char_slash(void *state)
-{
-    const struct test_params params = {
-        .input = "some/path: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_prefix_fixup(void *state)
-{
-    const struct test_params params = {
-        .input = "fixup! feat!: something",
-        .marks = "xxxxxx",
-        .token_end = strlen("fixup!"),
-        .symbol = PREFIX,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_prefix_squash(void *state)
-{
-    const struct test_params params = {
-        .input = "squash! feat!: something",
-        .marks = "xxxxxxx",
-        .token_end = strlen("squash!"),
-        .symbol = PREFIX,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_prefix_fixup(void *state)
-{
-    const struct test_params params = {
-        .input = "fixup!feat!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_prefix_squash(void *state)
-{
-    const struct test_params params = {
-        .input = "squash feat!: something",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = true,
-            [PREFIX] = true,
-            [TRAILER_KEY] = false,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_single_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_single_newline_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\n",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_single_newline_comment(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\n# blah",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_single_newline_newline_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\n\n",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_single_newline_newline_comment(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\n\n#blah",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_multiple_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nReviewed-by: otto",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_multiple_newline_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nReviewed-by: otto\n",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_multiple_newline_comment(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nReviewed-by: otto\n# blah",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_multiple_newline_newline_eof(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nReviewed-by: otto\n\n",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_trailer_multiple_newline_newline_comment(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nReviewed-by: otto\n\n#blah",
-        .marks = "xxxxxxxxxxxx",
-        .token_end = strlen("Signed-of-by"),
-        .symbol = TRAILER_KEY,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-
-static bool test_no_trailer(void *state)
-{
-    const struct test_params params = {
-        .input = "Signed-of-by: maribu\nnot-a-trailer",
-        .symbol = SYMBOL_INVALID,
-        .valid_symbols = {
-            [CONV_COMMIT_TYPE] = false,
-            [PREFIX] = false,
-            [TRAILER_KEY] = true,
-        },
-    };
-
-    return _test_helper(state, &params);
-}
-/** @} */
-
+/**
+ * Run all checks for the external scanner.
+ *
+ * @retval  EXIT_SUCCESS    all checks passed
+ * @retval  EXIT_FAILURE    at least one check failed
+ */
 int main(void)
 {
-    unsigned failed = 0;
-    unsigned total = 0;
-    void *state = tree_sitter_git_commit_external_scanner_create();
+    /* Conventional type: token ends after the type word */
+    CHECK(CONVENTIONAL_TYPE, "feat: x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat!: x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a, b/c): x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a)!: x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat:  x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat:\tx", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat/fix: x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "Feat: x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat2: x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat:x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat:", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat: ", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat:  ", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "fix(scope):", true, 3, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a)!:", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(): ", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(): x", true, 4, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a: x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a(b)): x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat(a)\n: x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat!(a): x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "feat : x", false, 0, 0);
+    CHECK(CONVENTIONAL_TYPE, "fixup! x", false, 0, 0);
 
-    RUN_TEST(test_conv_commit_no_scope_not_breaking);
-    RUN_TEST(test_conv_commit_no_scope_breaking);
-    RUN_TEST(test_conv_commit_with_scope_not_breaking);
-    RUN_TEST(test_conv_commit_with_scope_breaking);
-    RUN_TEST(test_no_conv_commit_invalid_scope_breaking);
-    RUN_TEST(test_no_conv_commit_invalid_scope_non_breaking);
-    RUN_TEST(test_no_conv_commit_type_invalid_upper_case);
-    RUN_TEST(test_no_conv_commit_type_invalid_space);
-    RUN_TEST(test_no_conv_commit_type_invalid_char_comma);
-    RUN_TEST(test_no_conv_commit_type_invalid_char_slash);
+    /* Change kind: token ends before the colon */
+    CHECK(CHANGE_KIND, "modified:   a.c\n", true, 8, 0);
+    CHECK(CHANGE_KIND, "new file: a.c\n", true, 8, 0);
+    CHECK(CHANGE_KIND, "C:\\a b\n", false, 0, 0);
+    CHECK(CHANGE_KIND, "a/b.c\n", false, 0, 0);
+    CHECK(CHANGE_KIND, ": a\n", false, 0, 0);
 
-    RUN_TEST(test_prefix_fixup);
-    RUN_TEST(test_prefix_squash);
-    RUN_TEST(test_no_prefix_fixup);
-    RUN_TEST(test_no_prefix_squash);
+    /* Trailer start is zero width */
+    CHECK(TRAILER_START, "Fixes: #1\n", true, 0, 0);
+    CHECK(TRAILER_START, "Fixes: #1", true, 0, 0);
+    CHECK(TRAILER_START, "A-b: x\nC: y\n  more\n", true, 0, 0);
+    CHECK(TRAILER_START, "A-b: x\n\n\n# comment\n", true, 0, 0);
+    CHECK(TRAILER_START, "A-b: x\n# comment\n", true, 0, 0);
+    CHECK(TRAILER_START, "BREAKING CHANGE: x\n", false, 0, 0);
+    CHECK(TRAILER_START, "BREAKING-CHANGE: x\n", true, 0, 0);
+    CHECK(TRAILER_START, "BREAKING WRONG: x\n", false, 0, 0);
+    CHECK(TRAILER_START, "Fixes: #1\n\nbody\n", false, 0, 0);
+    CHECK(TRAILER_START, "Fixes: #1\n\nB: y\n", false, 0, 0);
+    CHECK(TRAILER_START, "Fixes: #1\nprose\n", false, 0, 0);
+    CHECK(TRAILER_START, "Fixes:\n", false, 0, 0);
+    CHECK(TRAILER_START, "Fixes:x\n", false, 0, 0);
+    CHECK(TRAILER_START, "prose: x\nprose\n", false, 0, 0);
+    CHECK(TRAILER_START, "  Fixes: #1\n", false, 0, 0);
+    CHECK(TRAILER_START, "# Fixes: #1\n", false, 0, 0);
+    CHECK(TRAILER_START, "foo bar: x\n", false, 0, 0);
 
-    RUN_TEST(test_trailer_single_eof);
-    RUN_TEST(test_trailer_single_newline_eof);
-    RUN_TEST(test_trailer_single_newline_comment);
-    RUN_TEST(test_trailer_single_newline_newline_eof);
-    RUN_TEST(test_trailer_single_newline_newline_comment);
-    RUN_TEST(test_trailer_multiple_eof);
-    RUN_TEST(test_trailer_multiple_newline_eof);
-    RUN_TEST(test_trailer_multiple_newline_comment);
-    RUN_TEST(test_trailer_multiple_newline_newline_eof);
-    RUN_TEST(test_trailer_multiple_newline_newline_comment);
-    RUN_TEST(test_no_trailer);
-
-    tree_sitter_git_commit_external_scanner_destroy(state);
-
-    if (!failed) {
-        printf("\nSUCCESS: All %u tests passed\n", total);
-        return EXIT_SUCCESS;
+    if (failures) {
+        printf("%d failures\n", failures);
+        return EXIT_FAILURE;
     }
-
-    printf("\nFAILURE: %u out of %u failed\n", failed, total);
-
-    return EXIT_FAILURE;
+    printf("all scanner tests passed\n");
+    return EXIT_SUCCESS;
 }

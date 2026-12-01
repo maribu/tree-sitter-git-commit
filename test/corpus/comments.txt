@@ -1,132 +1,250 @@
-===============================================================================
-comment with date, branch, remote branch, and changes
-===============================================================================
-docs: add API doc for foo module
+================================================================================
+Default commit template
+================================================================================
 
+#
 # Please enter the commit message for your changes. Lines starting
 # with '#' will be ignored, and an empty message aborts the commit.
-#
-# Date:      Sun Jun 7 16:38:55 2026 +0200
 #
 # On branch main
 # Your branch is up to date with 'origin/main'.
 #
 # Changes to be committed:
-#	new file:   queries/highlights.scm
-#	new file:   queries/injections.scm
-#
--------------------------------------------------------------------------------
-
-(commit_message
-  (subject
-    (conv_commit_type))
-  (comments
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment)))
-
-===============================================================================
-comment with branch, remote branch, changes, additions, deletions, and renames
-===============================================================================
-
-# Please enter the commit message for your changes. Lines starting
-# with '#' will be ignored, and an empty message aborts the commit.
-#
-# On branch main
-# Your branch and 'origin/main' have diverged,
-# and have 1 and 1 different commits each, respectively.
-#
-# Changes to be committed:
-#	deleted:    Makefile
-#	renamed:    README.md -> foo bar baz.md
-#	modified:   grammar.js
-#	modified:   setup.py
-#	modified:   src/grammar.json
-#	modified:   src/node-types.json
-#	modified:   src/parser.c
-#	modified:   src/scanner.c
-#	new file:   test/corpus/comments.txt
+#	modified:   src/main.c
+#	new file:   src/new file.c
+#	deleted:    old.c
+#	renamed:    a.c -> b.c
 #
 # Changes not staged for commit:
-#	modified:   some-submodule (modified content)
-#	modified:   some-submodule -> other-submodule (modified content)
+#	modified:   README.md
 #
--------------------------------------------------------------------------------
+# Untracked files:
+#	notes.txt
+#	dir/
 
-(commit_message
-  (subject)
-  (comments
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment)
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment
-      (file_change
-        (change_type)
-        (file)))
-    (comment)
-    (comment)
-    (comment
-      (file_change
-        (change_type)
-        (file)
-        (change_details)))
-    (comment
-      (file_change
-        (change_type)
-        (file)
-        (file)
-        (change_details)))
-    (comment)))
+--------------------------------------------------------------------------------
+
+(source
+  (comment)
+  (comment
+    (comment_text))
+  (comment
+    (comment_text))
+  (comment)
+  (comment
+    (comment_text))
+  (comment
+    (comment_text))
+  (comment)
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)
+      (path)))
+  (comment)
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment)
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (path)))
+  (comment
+    (change
+      (path))))
+
+================================================================================
+Title, body and template
+================================================================================
+feat: x
+
+Body
+
+# Changes to be committed:
+#	modified:   a
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text)))
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path))))
+
+================================================================================
+Localized template
+================================================================================
+
+# Änderungen, die committet werden:
+#	geändert:   a.c
+#	neue Datei: b.c
+# Änderungen:
+#	geändert: c.c
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path))))
+
+================================================================================
+Merge conflicts
+================================================================================
+Merge branch 'topic'
+
+# Conflicts:
+#	src/a.c
+#	src/b.c
+#
+# It looks like you may be committing a merge.
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (title_text)))
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (path)))
+  (comment
+    (change
+      (path)))
+  (comment)
+  (comment
+    (comment_text)))
+
+================================================================================
+Paths with colon and spaces
+================================================================================
+
+# Changes to be committed:
+#	new file:   C:\a b\c.txt
+#	modified:   a: b.txt
+#	renamed:    old name.c -> new name.c
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)
+      (path))))
+
+================================================================================
+Rename arrow edge cases
+================================================================================
+
+#	renamed:    a-b.c -> c->d.c
+#	renamed:    a - b -> c
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (change
+      (change_kind)
+      (path)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path)
+      (path))))
+
+================================================================================
+Path with dash and space
+================================================================================
+
+# Changes to be committed:
+#	modified:   src/weird -file.c
+#	new file:   foo- bar.c
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_heading))
+  (comment
+    (change
+      (change_kind)
+      (path)))
+  (comment
+    (change
+      (change_kind)
+      (path))))
+
+================================================================================
+Empty comment
+================================================================================
+#
+
+--------------------------------------------------------------------------------
+
+(source
+  (comment))
+
+================================================================================
+Comment without newline
+================================================================================
+# foo
+--------------------------------------------------------------------------------
+
+(source
+  (comment
+    (comment_text)))

@@ -1,0 +1,331 @@
+================================================================================
+Trailers only
+================================================================================
+fix: x
+
+Signed-off-by: A U Thor <a@example.com>
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email)))))
+
+================================================================================
+Body and trailers
+================================================================================
+fix: x
+
+Body
+
+Signed-off-by: A <a@b.c>
+Co-authored-by: B <b@b.c>
+Fixes: #12
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+================================================================================
+Breaking change footer is body
+================================================================================
+feat: x
+
+Body
+
+BREAKING CHANGE: the API changed
+  in many ways
+Reviewed-by: C <c@b.c>
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text))
+    (paragraph
+      (body_text)
+      (body_text)
+      (body_text))))
+
+================================================================================
+Trailer paragraph mixed with prose is body
+================================================================================
+feat: x
+
+Signed-off-by: A <a@b.c>
+some prose
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text)
+      (body_text))))
+
+================================================================================
+Trailer without value is body
+================================================================================
+feat: x
+
+Signed-off-by:
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text))))
+
+================================================================================
+Trailer-like paragraph that is not last is body
+================================================================================
+feat: x
+
+Fixes: #1
+
+More body
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text))
+    (paragraph
+      (body_text))))
+
+================================================================================
+Trailers followed by comments
+================================================================================
+feat: x
+
+Body
+
+Signed-off-by: A <a@b.c>
+
+# Please enter the commit message
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (paragraph
+      (body_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))))
+  (comment
+    (comment_text)))
+
+================================================================================
+Trailer with multi-line value
+================================================================================
+feat: x
+
+Signed-off-by: A <a@b.c>
+  extra notes
+  more notes
+
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email)
+        (trailer_value)
+        (trailer_value)))))
+
+================================================================================
+Trailers without trailing newline
+================================================================================
+feat: x
+
+Signed-off-by: A <a@b.c>
+Fixes: #12
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+================================================================================
+Person trailers with e-mail addresses
+================================================================================
+feat: x
+
+Signed-off-by: A U Thor <a@example.com>
+Co-authored-by: B <b@example.com>
+Reviewed-by: C <c@example.com>
+Tested-by: D <d@example.com>
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email))
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email)))))
+
+================================================================================
+Lowercase person trailer stays generic
+================================================================================
+feat: x
+
+signed-off-by: A <a@example.com>
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+================================================================================
+Person trailer without e-mail address
+================================================================================
+feat: x
+
+Signed-off-by: A U Thor
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
+
+================================================================================
+Person trailer with e-mail on continuation line
+================================================================================
+feat: x
+
+Signed-off-by: A U Thor
+  <a@example.com>
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)
+        (email)))))
+
+================================================================================
+Non-person trailer keeps angle brackets in value
+================================================================================
+feat: x
+
+Fixes: <a@example.com>
+--------------------------------------------------------------------------------
+
+(source
+  (message
+    (title
+      (prefix
+        (conventional_type))
+      (title_text))
+    (trailers
+      (trailer
+        (trailer_key)
+        (trailer_value)))))
