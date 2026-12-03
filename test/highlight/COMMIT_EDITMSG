@@ -1,0 +1,197 @@
+feat: x
+
+Signed-off-by: A <a@b.c>
+# <- variable.other.member
+
+# Changes to be committed:
+#^ comment.line.documentation
+
+#	berkas baru: a.c
+#  ^ diff.plus
+#	comhad nua: a.c
+#  ^ diff.plus
+#	fitxer nou: a.c
+#  ^ diff.plus
+#	neue Datei: a.c
+#  ^ diff.plus
+#	new file: a.c
+#  ^ diff.plus
+#	nouveau fichier : a.c
+#  ^ diff.plus
+#	novo ficheiro: a.c
+#  ^ diff.plus
+#	nowy plik: a.c
+#  ^ diff.plus
+#	nuevo archivo: a.c
+#  ^ diff.plus
+#	nuevos archivos: a.c
+#  ^ diff.plus
+#	nuovo file: a.c
+#  ^ diff.plus
+#	ny fil: a.c
+#  ^ diff.plus
+#	tập tin mới: a.c
+#  ^ diff.plus
+#	yeni dosya: a.c
+#  ^ diff.plus
+#	νέο αρχείο: a.c
+#  ^ diff.plus
+#	нов файл: a.c
+#  ^ diff.plus
+#	новий файл: a.c
+#  ^ diff.plus
+#	новый файл: a.c
+#  ^ diff.plus
+#	새 파일: a.c
+#  ^ diff.plus
+#	added: a.c
+#  ^ diff.plus
+#	nouveau fichier: a.c
+#  ^ diff.plus
+#	both added: a.c
+#  ^ diff.plus
+#	added by us: a.c
+#  ^ diff.plus
+#	added by them: a.c
+#  ^ diff.plus
+
+#	borrado: a.c
+#  ^ diff.minus
+#	borrados: a.c
+#  ^ diff.minus
+#	borttagen: a.c
+#  ^ diff.minus
+#	deleted: a.c
+#  ^ diff.minus
+#	eliminado: a.c
+#  ^ diff.minus
+#	eliminato: a.c
+#  ^ diff.minus
+#	gelöscht: a.c
+#  ^ diff.minus
+#	scriosta: a.c
+#  ^ diff.minus
+#	silindi: a.c
+#  ^ diff.minus
+#	supprimé : a.c
+#  ^ diff.minus
+#	suprimit: a.c
+#  ^ diff.minus
+#	terhapus: a.c
+#  ^ diff.minus
+#	usunięto: a.c
+#  ^ diff.minus
+#	đã xóa: a.c
+#  ^ diff.minus
+#	διαγραφή: a.c
+#  ^ diff.minus
+#	видалено: a.c
+#  ^ diff.minus
+#	изтрит: a.c
+#  ^ diff.minus
+#	удалено: a.c
+#  ^ diff.minus
+#	삭제함: a.c
+#  ^ diff.minus
+#	supprimé: a.c
+#  ^ diff.minus
+#	both deleted: a.c
+#  ^ diff.minus
+#	deleted by us: a.c
+#  ^ diff.minus
+#	deleted by them: a.c
+#  ^ diff.minus
+
+#	Typänderung: a.c
+#  ^ diff.delta
+#	cambio de tipo: a.c
+#  ^ diff.delta
+#	cambios de tipo: a.c
+#  ^ diff.delta
+#	canviat de tipus: a.c
+#  ^ diff.delta
+#	cineál cineál: a.c
+#  ^ diff.delta
+#	modif. type : a.c
+#  ^ diff.delta
+#	modifica tipo: a.c
+#  ^ diff.delta
+#	tipe perubahan: a.c
+#  ^ diff.delta
+#	tipo alterado: a.c
+#  ^ diff.delta
+#	typbyte: a.c
+#  ^ diff.delta
+#	typechange: a.c
+#  ^ diff.delta
+#	türü değiştirildi: a.c
+#  ^ diff.delta
+#	zmiana typu: a.c
+#  ^ diff.delta
+#	đổi kiểu: a.c
+#  ^ diff.delta
+#	đổi-kiểu: a.c
+#  ^ diff.delta
+#	αλλαγή τύπου: a.c
+#  ^ diff.delta
+#	змінено тип: a.c
+#  ^ diff.delta
+#	изменен тип: a.c
+#  ^ diff.delta
+#	смяна на вида: a.c
+#  ^ diff.delta
+#	종류 바뀜: a.c
+#  ^ diff.delta
+#	modified: a.c
+#  ^ diff.delta
+#	copied: a.c
+#  ^ diff.delta
+#	both modified: a.c
+#  ^ diff.delta
+#	geändert: a.c
+#  ^ diff.delta
+#	modifié: a.c
+#  ^ diff.delta
+
+#	athainmnithe: a.c
+#  ^ diff.delta.moved
+#	canviat de nom: a.c
+#  ^ diff.delta.moved
+#	namnbytt: a.c
+#  ^ diff.delta.moved
+#	nome mudado: a.c
+#  ^ diff.delta.moved
+#	renamed: a.c
+#  ^ diff.delta.moved
+#	renombrado: a.c
+#  ^ diff.delta.moved
+#	renombrados: a.c
+#  ^ diff.delta.moved
+#	renomeado: a.c
+#  ^ diff.delta.moved
+#	renommé : a.c
+#  ^ diff.delta.moved
+#	rinominato: a.c
+#  ^ diff.delta.moved
+#	terganti nama: a.c
+#  ^ diff.delta.moved
+#	umbenannt: a.c
+#  ^ diff.delta.moved
+#	yeniden adlandırıldı: a.c
+#  ^ diff.delta.moved
+#	zmieniono nazwę: a.c
+#  ^ diff.delta.moved
+#	đã đổi tên: a.c
+#  ^ diff.delta.moved
+#	μετονομασία: a.c
+#  ^ diff.delta.moved
+#	переименовано: a.c
+#  ^ diff.delta.moved
+#	перейменовано: a.c
+#  ^ diff.delta.moved
+#	преименуван: a.c
+#  ^ diff.delta.moved
+#	이름 바꿈: a.c
+#  ^ diff.delta.moved
+#	renommé: a.c
+#  ^ diff.delta.moved

@@ -19,6 +19,7 @@ grammar logic is **generated**. `.gitattributes` marks the generated files as
 - `src/unit_tests_scanner.c`: standalone C unit tests for the scanner
 - `queries/*.scm`: highlight and injection queries
 - `test/corpus/*.txt`: corpus tests
+- `test/highlight/COMMIT_EDITMSG`: highlight query assertions
 - `justfile`: frontend to run commands quickly
 - `README.md`: description of the project
 - `AGENTS.md`: context for LLMs
@@ -33,8 +34,8 @@ as `linguist-generated`.
 - `just` / `just test`: full test suite: `test-scanner` then `test-grammar`
 - `just test-scanner`: Compiles and runs`src/unit_tests_scanner.c`. Runs
   `just generate` as dependency.
-- `just test-grammar`: Runs `tree-sitter test` on the corpus. Runs
-  `just generate` as dependency.
+- `just test-grammar`: Runs `tree-sitter test` on the corpus and the highlight
+  assertions. Runs `just generate` as dependency.
 - `just test-update`: Runs `tree-sitter test -u`. Updates the expected
   S-expression trees in `test/corpus/*.txt`. Review of the diff needed.
 - `just generate`: Runs `tree-sitter generate`.
@@ -47,7 +48,7 @@ they are gitignored.
 
 ## Testing approach
 
-Two independent layers:
+Three independent layers:
 
 1. **Scanner unit tests** (`src/unit_tests_scanner.c`)
   - `#include`s `scanner.c` directly and drives it through a `MockLexer`
@@ -64,6 +65,12 @@ Two independent layers:
   - Format per case: `====` header line, test input, `----` separator line,
     expected tree as S-expression.
   - Update expectations with `just test-update`, never by hand.
+3. **Highlight tests** (`test/highlight/COMMIT_EDITMSG`)
+  - Tree-sitter's built-in highlight assertions: a `^` or `<-` comment on the
+    line below a source line asserts the scope at that column.
+  - Covers the capture names in `queries/highlights.scm`, including all
+    localized status labels mapped to `diff.plus`, `diff.minus`, `diff.delta`
+    and `diff.delta.moved`.
 
 
 ## Conventions
