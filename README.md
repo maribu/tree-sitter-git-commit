@@ -11,8 +11,8 @@ See Also
 
 - [tree-sitter-gitcommit by @gbprod][tree-sitter-gitcommit] is a more feature
   rich grammar to parse git commit messages
-- [tree-sitter-git-rebase by @the-mikedavis] is a grammar to parse git's
-  interactive rebase file
+- [tree-sitter-git-rebase by @the-mikedavis][tree-sitter-git-rebase] is a
+  grammar to parse git's interactive rebase file
 
 Motivation
 ----------
