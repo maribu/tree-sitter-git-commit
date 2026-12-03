@@ -1,5 +1,24 @@
 [
   {
+    "type": "change",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "change_kind",
+          "named": true
+        },
+        {
+          "type": "path",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "comment",
     "named": true,
     "fields": {},
@@ -8,79 +27,15 @@
       "required": false,
       "types": [
         {
-          "type": "file_change",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "comments",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "comment",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "commit_message",
-    "named": true,
-    "root": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "comments",
+          "type": "change",
           "named": true
         },
         {
-          "type": "message",
+          "type": "comment_heading",
           "named": true
         },
         {
-          "type": "subject",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "conv_commit_scope",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "file",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "file_change",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "change_details",
-          "named": true
-        },
-        {
-          "type": "change_type",
-          "named": true
-        },
-        {
-          "type": "file",
+          "type": "comment_text",
           "named": true
         }
       ]
@@ -95,7 +50,11 @@
       "required": true,
       "types": [
         {
-          "type": "message_line",
+          "type": "paragraph",
+          "named": true
+        },
+        {
+          "type": "title",
           "named": true
         },
         {
@@ -106,27 +65,108 @@
     }
   },
   {
-    "type": "subject",
+    "type": "paragraph",
     "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "body_text",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "prefix",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "breaking",
+          "named": true
+        },
+        {
+          "type": "conventional_type",
+          "named": true
+        },
+        {
+          "type": "scope",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "scissors",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "diff",
+          "named": true
+        },
+        {
+          "type": "scissors_marker",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "source",
+    "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": false,
       "types": [
         {
-          "type": "conv_commit_breaking",
+          "type": "comment",
           "named": true
         },
         {
-          "type": "conv_commit_scope",
+          "type": "message",
           "named": true
         },
         {
-          "type": "conv_commit_type",
+          "type": "scissors",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "title",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "autosquash",
           "named": true
         },
         {
           "type": "prefix",
+          "named": true
+        },
+        {
+          "type": "title_text",
           "named": true
         }
       ]
@@ -140,6 +180,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "email",
+          "named": true
+        },
         {
           "type": "trailer_key",
           "named": true
@@ -171,10 +215,6 @@
     "named": false
   },
   {
-    "type": " ",
-    "named": false
-  },
-  {
     "type": "#",
     "named": false
   },
@@ -195,27 +235,63 @@
     "named": false
   },
   {
-    "type": "change_details",
+    "type": "<",
+    "named": false
+  },
+  {
+    "type": ">",
+    "named": false
+  },
+  {
+    "type": "autosquash",
     "named": true
   },
   {
-    "type": "change_type",
+    "type": "body_text",
     "named": true
   },
   {
-    "type": "conv_commit_breaking",
+    "type": "breaking",
     "named": true
   },
   {
-    "type": "conv_commit_type",
+    "type": "change_kind",
     "named": true
   },
   {
-    "type": "message_line",
+    "type": "comment_heading",
     "named": true
   },
   {
-    "type": "prefix",
+    "type": "comment_text",
+    "named": true
+  },
+  {
+    "type": "conventional_type",
+    "named": true
+  },
+  {
+    "type": "diff",
+    "named": true
+  },
+  {
+    "type": "email",
+    "named": true
+  },
+  {
+    "type": "path",
+    "named": true
+  },
+  {
+    "type": "scissors_marker",
+    "named": true
+  },
+  {
+    "type": "scope",
+    "named": true
+  },
+  {
+    "type": "title_text",
     "named": true
   },
   {
